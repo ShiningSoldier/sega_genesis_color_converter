@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RGB → Sega Genesis Color Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🎮</span>
+        <h1>Genesis Color Converter</h1>
+      </div>
+      <p class="subtitle">Convert RGB colors to Sega Genesis / Mega Drive format</p>
+    </header>
+
+    <main class="main">
+      <!-- Input Section -->
+      <section class="card input-card">
+        <h2 class="card-title">Input Color</h2>
+        <div class="input-row">
+          <div class="color-picker-wrapper">
+            <input type="color" id="colorPicker" value="#ffffff">
+            <div class="picker-label">Pick</div>
+          </div>
+          <div class="hex-input-wrapper">
+            <span class="hex-prefix">#</span>
+            <input type="text" id="hexInput" value="FFFFFF" maxlength="6" spellcheck="false" placeholder="FFFFFF">
+          </div>
+        </div>
+        <div class="rgb-channels">
+          <div class="channel">
+            <label>R</label>
+            <input type="number" id="rInput" min="0" max="255" value="255">
+          </div>
+          <div class="channel">
+            <label>G</label>
+            <input type="number" id="gInput" min="0" max="255" value="255">
+          </div>
+          <div class="channel">
+            <label>B</label>
+            <input type="number" id="bInput" min="0" max="255" value="255">
+          </div>
+        </div>
+      </section>
+
+      <!-- Arrow -->
+      <div class="arrow-divider">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </div>
+
+      <!-- Output Section -->
+      <section class="card output-card">
+        <h2 class="card-title">Genesis Format</h2>
+
+        <div class="color-compare">
+          <div class="color-swatch-group">
+            <div class="color-swatch" id="originalSwatch"></div>
+            <span class="swatch-label">Original</span>
+          </div>
+          <div class="color-swatch-group">
+            <div class="color-swatch" id="genesisSwatch"></div>
+            <span class="swatch-label">Genesis</span>
+          </div>
+        </div>
+
+        <div class="genesis-output">
+          <div class="output-row">
+            <span class="output-label">Hex Word</span>
+            <code class="output-value" id="genesisHex">0EEE</code>
+            <button class="copy-btn" data-target="genesisHex" title="Copy">📋</button>
+          </div>
+          <div class="output-row">
+            <span class="output-label">Bytes (BE)</span>
+            <code class="output-value" id="genesisBytes">0E EE</code>
+            <button class="copy-btn" data-target="genesisBytes" title="Copy">📋</button>
+          </div>
+          <div class="output-row">
+            <span class="output-label">Bytes (LE)</span>
+            <code class="output-value" id="genesisBytesLE">EE 0E</code>
+            <button class="copy-btn" data-target="genesisBytesLE" title="Copy">📋</button>
+          </div>
+          <div class="output-row">
+            <span class="output-label">Binary</span>
+            <code class="output-value output-binary" id="genesisBinary">0000 1110 1110 1110</code>
+            <button class="copy-btn" data-target="genesisBinary" title="Copy">📋</button>
+          </div>
+        </div>
+
+        <div class="genesis-channels">
+          <div class="gen-channel">
+            <label>R</label>
+            <span class="gen-val" id="genR">7</span>
+            <span class="gen-sub">(0-7)</span>
+          </div>
+          <div class="gen-channel">
+            <label>G</label>
+            <span class="gen-val" id="genG">7</span>
+            <span class="gen-sub">(0-7)</span>
+          </div>
+          <div class="gen-channel">
+            <label>B</label>
+            <span class="gen-val" id="genB">7</span>
+            <span class="gen-sub">(0-7)</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Info Section -->
+    <section class="card info-card">
+      <h2 class="card-title">How It Works</h2>
+      <div class="info-content">
+        <p>The Sega Genesis/Mega Drive uses a <strong>9-bit color palette</strong> — 3 bits per channel (R, G, B), giving <strong>512 possible colors</strong>.</p>
+        <p>Each color is stored as a 16-bit word in the format:</p>
+        <code class="format-diagram">0000 BBB0 GGG0 RRR0</code>
+        <p>Each channel value (0–7) is shifted left by 1. For example, <code>R=7</code> becomes <code>1110</code> (0xE) in the nibble.</p>
+        <ul>
+          <li><strong>Bits 1–3:</strong> Red (0–7)</li>
+          <li><strong>Bits 5–7:</strong> Green (0–7)</li>
+          <li><strong>Bits 9–11:</strong> Blue (0–7)</li>
+          <li><strong>All other bits:</strong> Always 0</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Palette Table -->
+    <section class="card palette-card">
+      <h2 class="card-title">Full Genesis Palette <span class="palette-count">512 colors</span></h2>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </section>
+
+    <footer class="footer">
+      <p>Sega Genesis / Mega Drive Color Reference Tool</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
